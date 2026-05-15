@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-brand:       hsl(158, 64%, 40%);
+      --color-brand-light: hsl(158, 64%, 95%);
+      --color-brand-dark:  hsl(158, 64%, 28%);
+      --color-canvas:      hsl(150, 20%, 97%);
+      --color-surface:     hsl(0, 0%, 100%);
+      --color-overlay:     hsl(155, 15%, 95%);
+      --color-text-primary:   hsl(160, 20%, 10%);
+      --color-text-secondary: hsl(160, 10%, 40%);
+      --color-text-muted:     hsl(160,  8%, 60%);
+      --color-border:        hsl(155, 13%, 84%);
+      --color-border-strong: hsl(155, 13%, 65%);
+      --color-error:         hsl(0, 72%, 51%);
+      --color-error-light:   hsl(0, 72%, 96%);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.09), 0 4px 8px rgba(0, 0, 0, 0.05);
+      --radius-sm:   6px;
+      --radius-md:   10px;
+      --radius-lg:   14px;
+      --radius-xl:   20px;
+      --transition-fast: 100ms ease;
+      --transition-base: 180ms ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--color-canvas);
+      background-image:
+        radial-gradient(ellipse at 20% 0%, hsl(158, 60%, 88%) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, hsl(158, 40%, 90%) 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      color: var(--color-text-primary);
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    /* Header above card */
+    .page-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .event-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-brand-light);
+      border: 1px solid hsl(158, 40%, 72%);
+      color: var(--color-brand-dark);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      margin-bottom: 1rem;
+    }
+
+    .event-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-brand);
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--color-text-primary);
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-title em {
+      font-style: italic;
+      color: var(--color-brand);
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Card */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 2rem;
+      animation: slideUp 0.4s ease both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px 10px 38px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--color-text-primary);
+      background: var(--color-overlay);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition:
+        border-color var(--transition-base),
+        background-color var(--transition-base),
+        box-shadow var(--transition-base);
+      -webkit-appearance: none;
+    }
+
+    input:focus {
+      border-color: var(--color-brand);
+      background: var(--color-surface);
+      box-shadow: 0 0 0 3px hsl(158, 64%, 40%, 0.12);
+    }
+
+    input.input-error {
+      border-color: var(--color-error);
+      background: var(--color-error-light);
+    }
+
+    input.input-error:focus {
+      box-shadow: 0 0 0 3px hsl(0, 72%, 51%, 0.12);
+    }
+
+    /* Validation errors */
+    .errorlist {
+      list-style: none;
+      margin-top: 4px;
+    }
+
+    .errorlist li {
+      font-size: 12px;
+      color: var(--color-error);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .errorlist li::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--color-error);
+      flex-shrink: 0;
+    }
+
+    /* Non-field errors */
+    .non-field-errors {
+      background: var(--color-error-light);
+      border: 1px solid hsl(0, 72%, 80%);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .non-field-errors .errorlist li {
+      font-size: 13px;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 0.5rem 0;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 11px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--color-brand);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition:
+        background-color var(--transition-base),
+        transform var(--transition-fast),
+        box-shadow var(--transition-base);
+      letter-spacing: 0.01em;
+      margin-top: 0.25rem;
+    }
+
+    .btn-submit:hover {
+      background: var(--color-brand-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Footer note */
+    .form-footer {
+      text-align: center;
+      margin-top: 1.25rem;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    /* Number input without arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <div class="page-header">
+      <div class="event-badge">Open Registration</div>
+      <h1 class="page-title">Join the <em>Event</em></h1>
+      <p class="page-subtitle">Fill in your details below to secure your spot.</p>
+    </div>
+
+    <div class="card">
+      {% if form.non_field_errors %}
+        <div class="non-field-errors" style="margin-bottom: 1.25rem;">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+
+          <!-- Full Name -->
+          <div class="field-group">
+            <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <input
+                type="text"
+                name="{{ form.full_name.html_name }}"
+                id="{{ form.full_name.id_for_label }}"
+                value="{{ form.full_name.value|default:'' }}"
+                placeholder="e.g. Maria Santos"
+                {% if form.full_name.errors %}class="input-error"{% endif %}
+              />
+            </div>
+            {% if form.full_name.errors %}
+              <ul class="errorlist">
+                {% for error in form.full_name.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <!-- Email -->
+          <div class="field-group">
+            <label for="{{ form.email.id_for_label }}">Email Address</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <input
+                type="email"
+                name="{{ form.email.html_name }}"
+                id="{{ form.email.id_for_label }}"
+                value="{{ form.email.value|default:'' }}"
+                placeholder="yourname@gmail.com"
+                {% if form.email.errors %}class="input-error"{% endif %}
+              />
+            </div>
+            {% if form.email.errors %}
+              <ul class="errorlist">
+                {% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <!-- Age -->
+          <div class="field-group">
+            <label for="{{ form.age.id_for_label }}">Age</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-3-3.87"/><path d="M8 3.13A4 4 0 0 1 12 7a4 4 0 0 1-4 4H4"/><path d="M20 8h-4"/><path d="M8 21v-2a4 4 0 0 0-4-4H2"/>
+              </svg>
+              <input
+                type="number"
+                name="{{ form.age.html_name }}"
+                id="{{ form.age.id_for_label }}"
+                value="{{ form.age.value|default:'' }}"
+                placeholder="18 or above"
+                min="0"
+                max="120"
+                {% if form.age.errors %}class="input-error"{% endif %}
+              />
+            </div>
+            {% if form.age.errors %}
+              <ul class="errorlist">
+                {% for error in form.age.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <!-- Password -->
+          <div class="field-group">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input
+                type="password"
+                name="{{ form.password.html_name }}"
+                id="{{ form.password.id_for_label }}"
+                placeholder="Minimum 8 characters"
+                {% if form.password.errors %}class="input-error"{% endif %}
+              />
+            </div>
+            {% if form.password.errors %}
+              <ul class="errorlist">
+                {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="divider"></div>
+
+          <button type="submit" class="btn-submit">Register Now</button>
+
+        </div>
+      </form>
+    </div>
+
+    <p class="form-footer">Your information is kept private and secure.</p>
+
+  </div>
+</body>
+</html>
